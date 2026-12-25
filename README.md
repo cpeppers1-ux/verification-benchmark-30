@@ -6,6 +6,8 @@ A fee of $5 per item stops at $15. One function gives the right answer on 100 of
 
 This is a standalone reconstruction of Cameron Peppers’ December 2026 verification experiment. It reproduces the reported case outcomes using new code and reconstructed test inputs. It does not run or validate NAVI Control.
 
+**[Open the interactive experiment](https://cpeppers1-ux.github.io/verification-benchmark-30/)** · Runs in your browser with no account or installation.
+
 ## Run it locally
 
 Download the repository with **Code → Download ZIP**, extract it and open **index.html** in a browser. Keep experiment.js beside it. Select a method to see the first counterexample for every missed fault.
