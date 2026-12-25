@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What can six examples miss?</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f5ef;color:#172d36;font:16px/1.5 system-ui;margin:auto;padding:4vw;max-width:1060px}
+header{border-top:4px solid;padding-top:16px}small,th{font:bold 12px/1.6 monospace;letter-spacing:.07em;text-transform:uppercase}
+h1{font:normal clamp(32px,5vw,58px)/1.1 Georgia;margin:22px 0 8px}p{max-width:76ch}
+section{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:24px 0}
+button{font:inherit;color:inherit;cursor:pointer;text-align:left;padding:12px 16px;background:white;border:1px solid #cbd4d0;border-radius:7px}
+button[aria-pressed=true]{background:#113f43;color:white}button:hover{outline:2px solid #267871}
+b{float:right;font-variant-numeric:tabular-nums}i{display:block;background:#d9e1db;margin-top:9px;height:6px;border-radius:4px;overflow:hidden}
+em{display:block;background:#40b899;height:100%}h2{font-size:21px;margin:0}
+table{border-collapse:collapse;width:100%;text-align:left;margin:15px 0}td,th{border-bottom:1px solid #c4cdcb;padding:9px 6px}td:last-child{font-variant-numeric:tabular-nums}
+summary{cursor:pointer;font-weight:600}footer{margin-top:26px;border-top:1px solid;padding-top:12px;font-size:14px}
+@media(max-width:680px){section{grid-template-columns:1fr}td,th{padding:7px 2px;font-size:13px}button{padding:9px}}
+</style>
+<header><small>Verification study &nbsp; / &nbsp; Cameron Peppers</small>
+<h1>What can six examples miss?</h1>
+<p>Compare 30 synthetic functions against five rules. Select a method to explore the errors that slipped through. Each bar shows how many of the 20 faulty functions the method caught.</p></header>
+<section aria-label="Detection methods" id="methods"></section>
+<article id="detail" aria-live="polite"></article>
+<footer>Standalone reconstruction using known results. The original verification engine is excluded. See README.md for the rules, limitations and replication instructions.</footer>
+<noscript>Enable JavaScript or run node experiment.js in the extracted folder.</noscript>
+<script src="experiment.js"></script>
+<script>
+const {rows,totals}=experiment(), letters="ABCDRE";
+const notes=[
+"Every function matches its own approved text, including preapproved mistakes.",
+"Ten faulty functions were designed to pass all six examples.",
+"Adding two inputs per rule reveals five more faults. The ten-item fee waiver still survives.",
+"A rounding variation adds input 17. That catches D5, which charges 15 instead of 14.",
+"Excluding variations that match known faults removes the extra catch. This uses hindsight.",
+"All 3,030 pairs are checked against the same references that define correctness. A wrong reference could still mislead us."
+];
+function grid(items,k){
+ return '<table><thead><tr><th>ID</th><th>Case</th><th>Verdict</th><th>First error<br>Input → expected / actual</th></tr></thead><tbody>'+
+ items.map(r=>'<tr><td>'+r.id+'</td><td>'+r.label+'</td><td>'+(r.reject[k]?'Caught':r.wrong?'Missed':'Valid')+'</td><td>'+(r.first?r.first[0]+' → '+r.first[1]+' / '+r.first[2]:'—')+'</td></tr>').join('')+'</tbody></table>';
+}
+function show(k){
+ document.querySelectorAll('button').forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===k)));
+ const missed=rows.filter(r=>r.wrong&&!r.reject[k]);
+ document.getElementById('detail').innerHTML='<h2>'+missed.length+' missed · '+totals[k].blocked+' valid rejected</h2><p>'+notes[k]+'</p>'+
+ (missed.length?grid(missed,k):'')+'<details><summary>Inspect all 30 cases</summary>'+grid(rows,k)+'</details>';
+}
+totals.forEach((m,i)=>{
+ const btn=document.createElement('button');
+ btn.innerHTML='<b>'+m.caught+' / 20</b>'+letters[i]+' · '+m.method+'<i><em style="width:'+5*m.caught+'%"></em></i>';
+ btn.onclick=()=>show(i);
+ document.getElementById('methods').append(btn);
+});
+show(2);
+</script></html>
